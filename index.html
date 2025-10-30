@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Two Numbers (JS Only)</title>
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: linear-gradient(135deg, #ff629e, #3981f5);
+  background-size: 200% 200%;
+  animation: mergeBG 6s ease-in-out infinite;
+}
+@keyframes mergeBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.external-title {
+  color: #d8294f;
+  padding: 10px;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #ff66b3, #ffcc70);
+  font-size: 26px;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.25);
+  font-weight: 600;
+  text-align: center;
+}
+.container {
+  background: rgba(148, 203, 248, 0.96);
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+  width: 340px;
+  text-align: center;
+  border: 3px solid #ff66b3;
+}
+h1 {
+  color: #ff4da6;
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 30px;
+}
+input[type="text"] {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #00bcd4;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: 0.3s;
+}
+input[type="text"]:focus {
+  border-color: #ff66b3;
+  box-shadow: 0 0 8px #ff66b3;
+  outline: none;
+}
+.error {
+  color: red;
+  font-size: 14px;
+  margin-top: 5px;
+  text-align: left;
+}
+button {
+  width: 48%;
+  padding: 10px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  color: white;
+  background: linear-gradient(45deg, #ff66b3, #ffcc70);
+  transition: transform 0.3s;
+}
+button:hover { transform: scale(1.05); }
+.clear-btn { background: linear-gradient(45deg,#ff66b3); }
+.result {
+  margin-top: 2;
+  margin-bottom: 0cap;
+  font-weight: bold;
+  font-size: 20px;
+  padding: 10px;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #00c853, #aeea00);
+  color: white;
+  box-shadow: 0 0 20px #00ff88;
+}
+textarea {
+  width: 340px;
+  margin-top: 20px;
+  padding: 10px;
+  border: 2px solid #00bcd4;
+  border-radius: 8px;
+  font-size: 16px;
+  height: 80px;
+  resize: none;
+  background: linear-gradient(45deg, #ff66b3, #ffcc70);
+  color: #3a4142;
+  cursor: default;
+}
+@media (max-width:420px){
+  .container, textarea { width: 92%; }
+  input[type="text"] { font-size: 15px; }
+  .external-title { font-size: 22px; }
+  h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="external-title">Add Two Numbers Using JavaScript</div>
+
+<div class="container">
+  <h1>Add Two Numbers</h1>
+
+  <form id="addForm">
+    <div>
+      <input type="text" id="num1" placeholder="Enter first number" maxlength="3" inputmode="numeric" pattern="[0-9]*" required>
+      <div class="error" id="error1"></div>
+    </div><br>
+    <div>
+      <input type="text" id="num2" placeholder="Enter second number" maxlength="3" inputmode="numeric" pattern="[0-9]*" required>
+      <div class="error" id="error2"></div>
+    </div><br>
+    <button type="submit" id="addBtn">Add</button>
+    <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+  </form>
+
+  <div class="result" id="resultBox" style="display:none;"></div>
+</div>
+
+<textarea readonly>✨Tips: Use Enter/Tab to move next, Shift to move back. Works on both mobile & desktop.</textarea>
+
+<script>
+const num1 = document.getElementById('num1');
+const num2 = document.getElementById('num2');
+const err1 = document.getElementById('error1');
+const err2 = document.getElementById('error2');
+const resultBox = document.getElementById('resultBox');
+const form = document.getElementById('addForm');
+
+// ✅ Only allow numbers, max 3 digits
+[num1, num2].forEach((input, idx) => {
+  input.addEventListener('input', function(){
+    this.value = this.value.replace(/\D/g, '').slice(0,3);
+  });
+});
+
+// ✅ Enter / Tab / Shift navigation
+document.addEventListener('keydown', function(e){
+  if(e.key === "Enter" || e.key === "Tab"){
+    if(document.activeElement === num1){
+      if(num1.value.trim() === ""){
+        e.preventDefault();
+        err1.textContent = "Please fill this field";
+        setTimeout(()=>err1.textContent='',2000);
+      } else {
+        e.preventDefault();
+        num2.focus();
+      }
+    } else if(document.activeElement === num2){
+      if(num2.value.trim() === ""){
+        e.preventDefault();
+        err2.textContent = "Please fill this field";
+        setTimeout(()=>err2.textContent='',2000);
+      } else if(e.key === "Enter"){
+        e.preventDefault();
+        calculateSum();
+      }
+    }
+  }
+  if(e.key === "Shift" && document.activeElement === num2){
+    e.preventDefault();
+    num1.focus();
+  }
+});
+
+// ✅ Mobile “Next” or “Done” key handling
+[num1, num2].forEach((input, idx) => {
+  input.addEventListener('keydown', e => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      if(idx === 0 && num1.value.trim() !== "") num2.focus();
+      else if(idx === 1 && num2.value.trim() !== "") calculateSum();
+    }
+  });
+});
+
+// ✅ Add button click
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  calculateSum();
+});
+
+// ✅ Clear button
+document.getElementById('clearBtn').addEventListener('click', () => {
+  num1.value = "";
+  num2.value = "";
+  err1.textContent = "";
+  err2.textContent = "";
+  resultBox.style.display = "none";
+  num1.focus();
+});
+
+// ✅ Function to calculate and show result
+function calculateSum(){
+  const n1 = num1.value.trim();
+  const n2 = num2.value.trim();
+  if(n1 === "" || n2 === ""){
+    if(n1 === "") err1.textContent = "Please fill this field";
+    if(n2 === "") err2.textContent = "Please fill this field";
+    setTimeout(()=>{err1.textContent=''; err2.textContent='';},2000);
+    return;
+  }
+  const sum = parseInt(n1) + parseInt(n2);
+  resultBox.style.display = "block";
+  resultBox.textContent = "Result: " + sum;
+}
+</script>
+
+</body>
+</html>
